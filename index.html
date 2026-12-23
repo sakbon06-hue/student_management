@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Management System</title>
+    <style>
+         :root {
+            --bg: #101218;
+            --card: #1a1d26;
+            --line: #303540;
+            --text: #e1e4ea;
+            --sub: #969ba6;
+            --input: #1f232c
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+        
+        [hidden] {
+            display: none!important
+        }
+        
+        body {
+            font: 14px 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text)
+        }
+        
+        #app {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            min-height: 100vh
+        }
+        
+        aside {
+            background: #0c0e13;
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+        
+        aside h2 {
+            color: #16a34a;
+            margin-bottom: 14px
+        }
+        
+        aside button {
+            background: none;
+            border: 0;
+            color: #d2d6de;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font: inherit;
+            cursor: pointer
+        }
+        
+        aside button.on {
+            background: #1e5aa8;
+            color: #fff;
+            font-weight: 700
+        }
+        
+        aside .out {
+            margin-top: auto;
+            background: #dc3545;
+            color: #fff;
+            font-weight: 700
+        }
+        
+        main {
+            padding: 24px 28px;
+            overflow: auto
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 18px
+        }
+        
+        h3 {
+            margin-bottom: 10px
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            overflow-x: auto
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px
+        }
+        
+        .stat {
+            border-radius: 14px;
+            padding: 16px;
+            color: #fff
+        }
+        
+        .stat b {
+            display: block;
+            font-size: 32px
+        }
+        
+        .two {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px
+        }
+        
+        canvas {
+            max-width: 100%
+        }
+        
+        .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px
+        }
+        
+        input,
+        select {
+            background: var(--input);
+            color: var(--text);
+            border: 1px solid #3e434e;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font: inherit
+        }
+        
+        .b {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 14px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer
+        }
+        
+        .g {
+            background: #16a34a
+        }
+        
+        .r {
+            background: #dc3545
+        }
+        
+        .a {
+            background: #ca8a0f
+        }
+        
+        .p {
+            background: #2563eb
+        }
+        
+        .sm {
+            padding: 5px 10px
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+        
+        th {
+            background: #1d3c63;
+            text-align: left;
+            padding: 9px
+        }
+        
+        td {
+            padding: 9px;
+            border-bottom: 1px solid var(--line)
+        }
+        
+        .ok {
+            color: #2dd482
+        }
+        
+        .no {
+            color: #f87171
+        }
+        
+        .info {
+            color: #60a5fa
+        }
+        
+        .sub {
+            color: var(--sub)
+        }
+        
+        .crs {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px
+        }
+        
+        .rr {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #24282f;
+            border-radius: 8px;
+            margin-bottom: 6px
+        }
+        
+        .rr span {
+            flex: 1
+        }
+        
+        dialog {
+            margin: auto;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 22px;
+            width: min(440px, 92vw)
+        }
+        
+        dialog::backdrop {
+            background: #000a
+        }
+        
+        dialog label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600
+        }
+        
+        dialog input,
+        dialog select {
+            width: 100%;
+            margin-top: 4px
+        }
+        
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px
+        }
+        
+        .row .b {
+            flex: 1
+        }
+        
+        #login {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: grid;
+            place-items: center
+        }
+        
+        #login form {
+            background: var(--card);
+            padding: 28px;
+            border-radius: 14px;
+            display: grid;
+            gap: 12px;
+            width: min(340px, 92vw)
+        }
+        
+        @media(max-width:800px) {
+            #app {
+                grid-template-columns: 1fr
+            }
+            aside {
+                flex-direction: row;
+                flex-wrap: wrap
+            }
+            aside .out {
+                margin-top: 0
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN (like LoginForm.java) -->
+    <div id="login">
+        <form id="lf">
+            <h2>🎓 Login</h2>
+            <input id="u" placeholder="Username" required>
+            <input id="pw" type="password" placeholder="Password" required>
+            <button class="b p">Login</button>
+            <p class="sub" id="msg">Username: admin · Password: admin123</p>
+        </form>
+    </div>
+
+    <!-- APP -->
+    <div id="app" hidden>
+        <aside>
+            <h2>🎓 SMS</h2>
+            <button data-p="dashboard">📊 Dashboard</button>
+            <button data-p="students">🎓 Students</button>
+            <button data-p="courses">📚 Courses</button>
+            <button data-p="attendance">📝 Attendance</button>
+            <button data-p="reports">📈 Reports</button>
+            <button class="out" id="logout">⏻ Logout</button>
+        </aside>
+        <main id="main"></main>
+    </div>
+
+    <dialog id="dlg"></dialog>
+
+    <script>
+        // ===== DATA (saved in the browser, like the CSV files) =====
+        const KEY = 'sms_db';
+        let db = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+            students: [],
+            courses: [
+                ['Computer Science', 'CS101', 36, 50000],
+                ['Java Programming', 'JAVA101', 6, 15000],
+                ['Python Programming', 'PY101', 6, 15000],
+                ['Business Administration', 'BA101', 24, 40000]
+            ].map(([name, code, months, fees]) => ({
+                name,
+                code,
+                desc: '',
+                months,
+                fees
+            })),
+            att: []
+        };
+        const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+        const $ = s => document.querySelector(s);
+        const esc = s => String(s ? ? '').replace(/[&<>"]/g, c => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;'
+        }[c]));
+        const today = () => new Date().toISOString().slice(0, 10);
+        const full = s => s.first + ' ' + s.last;
+        const table = (h, rows) => `<table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${
+  rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') ||
+  `<tr><td colspan="${h.length}" class="sub">No data</td></tr>`}</tbody></table>`;
+
+// ===== LOGIN / NAVIGATION =====
+$('#lf').onsubmit = e => {
+  e.preventDefault();
+  if ($('#u').value === 'admin' && $('#pw').value === 'admin123') { sessionStorage.in = 1; start(); }
+  else $('#msg').textContent = 'Wrong username or password';
+};
+$('#logout').onclick = () => { sessionStorage.clear(); location.reload(); };
+document.querySelectorAll('aside [data-p]').forEach(b => b.onclick = () => show(b.dataset.p));
+function start() { $('#login').hidden = true; $('#app').hidden = false; show('dashboard'); }
+function show(p) {
+  document.querySelectorAll('aside [data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  P[p]();
+}
+
+// ===== DIALOG HELPER =====
+function modal(title, fields, onSave) {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog"><h2>${title}</h2>${fields.map(f => `<label>${f.l}${
+    f.opts
+      ? `<select name="${f.k}">${f.opts.map(o => `<option ${o == f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+      : `<input name="${f.k}" type="${f.t || 'text'}" value="${esc(f.v)}" ${f.ro ? 'readonly' : ''}>`
+  }</label>`).join('')}<div class="row"><button class="b g" value="ok">💾 Save</button><button class="b r" value="x" formnovalidate>Cancel</button></div></form>`;
+  d.querySelector('form').onsubmit = e => {
+    if (e.submitter.value === 'x') return;
+    if (onSave(Object.fromEntries(new FormData(e.target))) === false) e.preventDefault();
+  };
+  d.showModal();
+}
+
+// ===== DASHBOARD =====
+function dashboard() {
+  const st = db.students, at = db.att;
+  const rate = at.length ? 100 * at.filter(a => a.p).length / at.length : 0;
+  $('#main').innerHTML = `<h1>📊 Dashboard Overview</h1><div class="stats">${[
+    ['🎓', 'Total Students', st.length, '#1b61a8'],
+    ['📚', 'Total Courses', db.courses.length, '#158a60'],
+    ['📈', 'Attendance Rate', rate.toFixed(1) + '%', '#c48415'],
+    ['☑', 'Active Students', st.filter(s => s.status == 'Active').length, '#0f8575']
+  ].map(([i, l, v, c]) => `<div class="stat" style="background:${c}"><b>${v}</b>${i} ${l}</div>`).join('')}</div>
+  <div class="two">
+    <div class="card"><h3>Students by Course</h3><canvas id="pie" width="420" height="260"></canvas></div>
+    <div class="card"><h3>Attendance Rate by Course</h3><canvas id="bar" width="420" height="260"></canvas></div>
+  </div>`;
+  drawPie(db.courses.map(c => [c.name, st.filter(s => s.course == c.name).length]).filter(x => x[1]));
+  drawBar(db.courses.map(c => {
+    const r = at.filter(a => a.course == c.name);
+    return [c.name.slice(0, 10), r.length ? 100 * r.filter(a => a.p).length / r.length : 0];
+  }));
+}
+const COL = ['#3b82f6', '#22c55e', '#ef4444', '#a855f7', '#f59e0b', '#14b8a6', '#ec4899'];
+function drawPie(d) {
+  const x = $('#pie').getContext('2d'), t = d.reduce((a, b) => a + b[1], 0);
+  x.font = '12px Segoe UI';
+  if (!t) { x.fillStyle = '#969ba6'; x.fillText('No data yet', 10, 20); return; }
+  let a = -Math.PI / 2;
+  d.forEach(([n, v], i) => {
+    const w = 2 * Math.PI * v / t;
+    x.fillStyle = COL[i % 7];
+    x.beginPath(); x.moveTo(110, 130); x.arc(110, 130, 100, a, a + w); x.fill();
+    x.fillRect(240, 20 + i * 22, 12, 12);
+    x.fillStyle = '#e1e4ea';
+    x.fillText(`${n} (${(100 * v / t).toFixed(1)}%)`, 258, 31 + i * 22);
+    a += w;
+  });
+}
+function drawBar(d) {
+  const c = $('#bar'), x = c.getContext('2d');
+  x.font = '10px Segoe UI';
+  [0, 25, 50, 75, 100].forEach(g => {
+    const y = 200 - g * 1.8;
+    x.strokeStyle = '#343944'; x.beginPath(); x.moveTo(34, y); x.lineTo(c.width - 10, y); x.stroke();
+    x.fillStyle = '#969ba6'; x.fillText(g + '%', 0, y + 3);
+  });
+  const s = (c.width - 44) / Math.max(d.length, 1);
+  d.forEach(([n, v], i) => {
+    const h = v * 1.8, bx = 34 + i * s + s / 2 - 14;
+    x.fillStyle = '#2563eb'; x.fillRect(bx, 200 - h, 28, h);
+    x.fillStyle = '#e1e4ea'; x.fillText(v.toFixed(0) + '%', bx, 196 - h);
+    x.fillStyle = '#969ba6'; x.fillText(n, bx - 4, 216);
+  });
+}
+
+// ===== STUDENTS =====
+function students() {
+  $('#main').innerHTML = `<h1>🎓 Student Management</h1>
+  <div class="bar">
+    <input id="q" placeholder="Search ID, name, email">
+    <select id="fc"><option>All</option>${db.courses.map(c => `<option>${esc(c.name)}</option>`).join('')}</select>
+    <select id="fg"><option>All</option><option>Male</option><option>Female</option><option>Other</option></select>
+    <button class="b g" onclick="studentForm()">+ Add Student</button>
+    <button class="b a" onclick="exportCsv('students')">⤓ Export CSV</button>
+  </div><div class="card" id="tb"></div>`;
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), fc = $('#fc').value, fg = $('#fg').value;
+    $('#tb').innerHTML = table(['ID', 'Name', 'Gender', 'Email', 'Phone', 'Course', 'Status', ''],
+      db.students
+        .filter(s => (!q || [s.id, full(s), s.email].join(' ').toLowerCase().includes(q)) &&
+                     (fc == 'All' || s.course == fc) && (fg == 'All' || s.gender == fg))
+        .map(s => [s.id, esc(full(s)), s.gender, esc(s.email), esc(s.phone), esc(s.course),
+          `<b class="${s.status == 'Active' ? 'ok' : s.status == 'Inactive' ? 'no' : 'info'}">${s.status}</b>`,
+          `<button class="b a sm" onclick="studentForm('${s.id}')">Edit</button> <button class="b r sm" onclick="delStudent('${s.id}')">Delete</button>`]));
+  };
+  ['#q', '#fc', '#fg'].forEach(i => $(i).oninput = draw);
+  draw();
+}
+function studentForm(id) {
+  const s = db.students.find(x => x.id == id) || {
+    id: String(Math.max(0, ...db.students.map(x => +x.id || 0)) + 1).padStart(2, '0'),
+    gender: 'Male', status: 'Active', admission: today()
+  };
+  modal(id ? '✎ Edit Student' : '+ Add Student', [
+    { k: 'id', l: 'Student ID', v: s.id, ro: 1 },
+    { k: 'first', l: 'First Name *', v: s.first },
+    { k: 'last', l: 'Last Name *', v: s.last },
+    { k: 'gender', l: 'Gender', opts: ['Male', 'Female', 'Other'], v: s.gender },
+    { k: 'dob', l: 'Date of Birth', t: 'date', v: s.dob },
+    { k: 'email', l: 'Email', v: s.email },
+    { k: 'phone', l: 'Phone', v: s.phone },
+    { k: 'course', l: 'Course', opts: db.courses.map(c => c.name), v: s.course },
+    { k: 'admission', l: 'Admission Date', t: 'date', v: s.admission },
+    { k: 'status', l: 'Status', opts: ['Active', 'Inactive', 'Graduated'], v: s.status }
+  ], o => {
+    if (!o.first.trim() || !o.last.trim()) { alert('First name and last name are required.'); return false; }
+    if (id) Object.assign(s, o); else db.students.push(o);
+    save(); show('students');
+  });
+}
+function delStudent(id) {
+  if (confirm('Delete this student record?')) {
+    db.students = db.students.filter(s => s.id != id);
+    save(); show('students');
+  }
+}
+
+// ===== COURSES =====
+function courses() {
+  $('#main').innerHTML = `<h1>📚 Course Management</h1>
+  <div class="bar"><button class="b g" onclick="courseForm()">+ Add Course</button></div>
+  ${db.courses.map((c, i) => `<div class="card crs"><div>
+    <h3>${esc(c.name)}</h3>
+    <p class="sub">Code: ${esc(c.code)} | Duration: ${c.months} months | Fees: $${c.fees}</p>
+    <p class="info">🎓 ${db.students.filter(s => s.course == c.name).length} students enrolled</p>
+  </div><div>
+    <button class="b a sm" onclick="courseForm(${i})">Edit</button>
+    <button class="b r sm" onclick="delCourse(${i})">Delete</button>
+  </div></div>`).join('')}`;
+}
+function courseForm(i) {
+  const c = db.courses[i] || {}, old = c.name;
+  modal(old ? '✎ Edit Course' : '+ Add Course', [
+    { k: 'name', l: 'Course Name *', v: c.name },
+    { k: 'code', l: 'Course Code *', v: c.code },
+    { k: 'desc', l: 'Description', v: c.desc },
+    { k: 'months', l: 'Duration (months)', t: 'number', v: c.months },
+    { k: 'fees', l: 'Fees ($)', t: 'number', v: c.fees }
+  ], o => {
+    if (!o.name.trim() || !o.code.trim()) { alert('Course name and code are required.'); return false; }
+    o.months = +o.months || 0; o.fees = +o.fees || 0;
+    if (old) {
+      db.students.forEach(s => s.course == old && (s.course = o.name));
+      db.att.forEach(a => a.course == old && (a.course = o.name));
+      Object.assign(c, o);
+    } else db.courses.push(o);
+    save(); show('courses');
+  });
+}
+function delCourse(i) {
+  if (confirm('Delete this course?')) { db.courses.splice(i, 1); save(); show('courses'); }
+}
+
+// ===== ATTENDANCE =====
+function attendance() {
+  $('#main').innerHTML = `<h1>📝 Attendance Management</h1>
+  <div class="bar">
+    <input type="date" id="ad" value="${today()}">
+    <select id="ac">${db.courses.map(c => `<option>${esc(c.name)}</option>`).join('')}</select>
+  </div>
+  <div class="card"><h3>Mark attendance</h3><div id="roster"></div><br>
+    <button class="b g" id="saveAtt">💾 Save Attendance</button></div>
+  <div class="card"><h3>Saved records (selected date and course)</h3><div id="recs"></div></div>`;
+  const draw = () => {
+    const d = $('#ad').value, c = $('#ac').value, ro = db.students.filter(s => s.course == c);
+    $('#roster').innerHTML = ro.length ? ro.map(s => {
+      const r = db.att.find(a => a.date == d && a.course == c && a.sid == s.id), p = r ? r.p : true;
+      return `<div class="rr"><span>${esc(full(s))} (${s.id})</span>
+        <label><input type="radio" name="p${s.id}" value="1" ${p ? 'checked' : ''}> Present</label>
+        <label><input type="radio" name="p${s.id}" value="0" ${p ? '' : 'checked'}> Absent</label></div>`;
+    }).join('') : '<p class="sub">No students are enrolled in this course yet.</p>';
+    const rs = db.att.filter(a => a.date == d && a.course == c);
+    $('#recs').innerHTML = table(['Student', 'Status'],
+      rs.map(a => [esc(a.name), `<b class="${a.p ? 'ok' : 'no'}">${a.p ? 'Present' : 'Absent'}</b>`])) +
+      `<p class="sub">Present: ${rs.filter(a => a.p).length} · Absent: ${rs.filter(a => !a.p).length}</p>`;
+  };
+  $('#ad').onchange = $('#ac').onchange = draw;
+  draw();
+  $('#saveAtt').onclick = () => {
+    const d = $('#ad').value, c = $('#ac').value;
+    if (!d || !c) { alert('Choose a course and a date first.'); return; }
+    db.students.filter(s => s.course == c).forEach(s => {
+      db.att = db.att.filter(a => !(a.date == d && a.course == c && a.sid == s.id));
+      db.att.push({ date: d, course: c, sid: s.id, name: full(s), p: document.querySelector(`input[name=p${s.id}]:checked`).value == '1' });
+    });
+    save(); draw(); alert('Attendance saved.');
+  };
+}
+
+// ===== REPORTS =====
+function reports() {
+  $('#main').innerHTML = `<h1>📈 Reports & Export</h1><div class="card">
+    <h3>Export data to Excel (.csv)</h3>
+    <div class="bar">
+      <button class="b p" onclick="exportCsv('students')">⤓ Export Students</button>
+      <button class="b g" onclick="exportCsv('courses')">⤓ Export Courses</button>
+      <button class="b a" onclick="exportCsv('attendance')">⤓ Export Attendance</button>
+    </div><p class="sub">Files are saved as .csv, which opens directly in Excel.</p></div>`;
+}
+function exportCsv(k) {
+  const m = {
+    students: [['ID', 'First', 'Last', 'Gender', 'DOB', 'Email', 'Phone', 'Course', 'Admission', 'Status'],
+      db.students.map(s => [s.id, s.first, s.last, s.gender, s.dob, s.email, s.phone, s.course, s.admission, s.status])],
+    courses: [['Name', 'Code', 'Description', 'Months', 'Fees'],
+      db.courses.map(c => [c.name, c.code, c.desc, c.months, c.fees])],
+    attendance: [['Date', 'Course', 'StudentID', 'Name', 'Status'],
+      db.att.map(a => [a.date, a.course, a.sid, a.name, a.p ? 'Present' : 'Absent'])]
+  }[k];
+  const text = [m[0], ...m[1]].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' }));
+  a.download = k + '.csv';
+  a.click();
+}
+
+// ===== PAGES + START =====
+const P = { dashboard, students, courses, attendance, reports };
+if (sessionStorage.in) start();
+    </script>
+</body>
+
+</html>
